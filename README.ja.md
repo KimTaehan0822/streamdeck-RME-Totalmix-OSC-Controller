@@ -6,7 +6,7 @@ Elgato Stream Deck のキーとダイヤルで **RME TotalMix FX** を操作す�
 
 ## ダウンロード
 
-[最新リリース](https://github.com/KimTaehan0822/streamdeck-RME-Totalmix-OSC-Controller/releases/latest)ページから `RME-TotalMix-StreamDeck-v<バージョン>.zip` をダウンロードして展開します。この README と PDF 取扱説明書は **v1.3.1** に対応しています。中身は次のとおりです。
+[最新リリース](https://github.com/KimTaehan0822/streamdeck-RME-Totalmix-OSC-Controller/releases/latest)ページから `RME-TotalMix-StreamDeck-v<バージョン>.zip` をダウンロードして展開します。この README と PDF 取扱説明書は **v1.4.0** に対応しています。中身は次のとおりです。
 
 - `RME-TotalMix.streamDeckPlugin`: インストールファイル
 - 取扱説明書 PDF(言語ごとに1つ)
@@ -81,6 +81,10 @@ Elgato Stream Deck のキーとダイヤルで **RME TotalMix FX** を操作す�
 | On Air / On Air Wide | OBS オーディオミキサーの見た目(-60〜0 dB) |
 | Big number | 大きなフェーダー値と細い L/R バー |
 | VU Needle Drop | アナログ VU 針 |
+| Level Arc | 半円ゲージ(ダイヤル専用): 目盛り、リアルタイムレベルの弧(緑・黄・赤)、青いフェーダーの弧、大きなフェーダー値 |
+| Level Arc Clean | 目盛りなしのより大きな半円ゲージ(ダイヤル専用): フェーダー値の下にリアルタイムレベルの数値 |
+
+**Level Arc** と **Level Arc Clean** はダイヤル専用のため、Dials の一覧にだけあります。ボタンが **Same as dials** でも、ボタンは元の見た目を使います。
 
 <a id="vu-peak-offset"></a>
 
