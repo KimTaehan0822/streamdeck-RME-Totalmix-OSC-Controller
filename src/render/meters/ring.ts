@@ -2,7 +2,7 @@
 // A half circle: fixed scale ticks outside (the clean version has none and a bigger circle), the live level as one
 // continuous coloured arc inside them, the fader as a blue arc with a dot inside that, the live level (small) and the
 // fader value (large) in the middle, the name under the circle.
-import { fitSize, fitText, frame, plainText } from '../svg.js'
+import { fitSize, fitText, frame, plainText, textWidth } from '../svg.js'
 import { MUTED_RED, clamp01, n, safeDb, type MeterInput } from './types.js'
 
 const BG = '#0b0f14'
@@ -34,7 +34,7 @@ interface Look {
 	/** Outer radius of the level arc's band; the scale (if any) sits outside it. */
 	r: number
 	scale: boolean
-	/** Largest size of the fader value and of the live level text. */
+	/** Largest size of the fader value and of the live level text (0 = no live level text). */
 	big: number
 	level: number
 }
@@ -59,7 +59,8 @@ function draw(look: Look, v: MeterInput): string {
 	b += arc(R - 3, 0, 1, TRACK, 5.5)
 	for (const [a, z, color] of ZONES) if (lit > a) b += arc(R - 3, a, Math.min(lit, z), v.muted ? GREY : color, 5.5)
 	// Fader: blue arc and a white dot.
-	const fr = R - 12
+	// The scaled ring keeps its fader arc closer to the level arc, so the value in the middle has more room.
+	const fr = scale ? R - 10 : R - 12
 	const ff = faderFrac(v.fader)
 	b += arc(fr, 0, 1, TRACK, 4.5, 'round')
 	if (ff !== undefined) {
@@ -71,24 +72,30 @@ function draw(look: Look, v: MeterInput): string {
 	const mutedNow = v.muted && !v.peek
 	const big = mutedNow ? 'MUTED' : v.faderText.replace(/\s*dB$/, '')
 	if (big) {
-		const room = 2 * Math.sqrt(fr * fr - 30 * 30) - 10
+		// Without the live level text the value sits lower, where the opening is wider.
+		const dy = look.level ? 30 : 20
+		const room = 2 * Math.sqrt(fr * fr - dy * dy) - 10
 		const unit = !mutedNow && /dB$/.test(v.faderText)
-		const size = fitSize(big, look.big, unit ? room - look.big * 0.55 : room, 11)
+		let size = fitSize(big, look.big, unit ? room - look.big * 0.55 : room, 11)
+		// On the scaled ring the value's top corners also keep clear of the fader arc and its dot.
+		if (scale)
+			while (size > 11 && Math.hypot((textWidth(big, size) + (unit ? textWidth('dB', size * 0.4) + 2 : 0)) / 2, 8 + size * 0.72) > fr - 9) size--
 		const tspan = unit ? `<tspan font-size="${n(size * 0.4)}" fill="#9aa4b2" dx="2">dB</tspan>` : ''
-		b += plainText(CX, CY - 19, fitText(big, size, room + 4), { size, fill: mutedNow ? MUTED_RED : '#fff' }).replace('</text>', `${tspan}</text>`)
+		b += plainText(CX, look.level ? CY - 19 : CY - 8, fitText(big, size, room + 4), { size, fill: mutedNow ? MUTED_RED : '#fff' }).replace('</text>', `${tspan}</text>`)
 	}
-	if (v.levelText) b += plainText(CX, CY - 2, v.levelText, { size: fitSize(v.levelText, look.level, fr * 1.5, 9), fill: '#7ed99a' })
+	if (v.levelText && look.level) b += plainText(CX, CY - 2, v.levelText, { size: fitSize(v.levelText, look.level, fr * 1.5, 9), fill: '#7ed99a' })
 	// Badge (48V etc.) at the top right; the name under the circle, between the ends of the scale.
 	if (v.badge) b += plainText(196, 12, fitText(v.badge.text, 12, 40), { size: 12, fill: v.badge.fill, anchor: 'end' })
 	if (v.name) {
 		const width = scale ? 118 : 140
 		const size = fitSize(v.name, 15, width, 9)
-		b += plainText(CX, 97, fitText(v.name, size, width + 4), { size, fill: '#c8d0da' })
+		// Lifted off the bottom edge on the scaled ring, which has no live level text above it.
+		b += plainText(CX, scale ? 95 : 97, fitText(v.name, size, width + 4), { size, fill: '#c8d0da' })
 	}
 	return frame(200, 100, b, v.overlay)
 }
 
 /** Dial-only: buttons that would follow it draw the plugin's own look instead (see ../meter.ts). */
-export const ring = { strip: (v: MeterInput) => draw({ r: 64, scale: true, big: 32, level: 12 }, v) }
+export const ring = { strip: (v: MeterInput) => draw({ r: 64, scale: true, big: 34, level: 0 }, v) }
 /** The same gauge without the scale, so the circle and the numbers can be larger. */
 export const ringClean = { strip: (v: MeterInput) => draw({ r: 76, scale: false, big: 36, level: 15 }, v) }
