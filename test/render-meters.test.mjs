@@ -218,11 +218,12 @@ test('the ring design draws on dials only: name, fader value with dB, live level
 	setMeterStyle('plugin')
 })
 
-test('the clean ring has no scale, a bigger circle and the same values', async () => {
+test('the clean ring has no scale, a bigger circle, the fader value and no live level text', async () => {
 	const { DIAL_ONLY } = await import('../dist/render/meters/index.js')
 	const s = save('ring-clean-strip', DIAL_ONLY['ring-clean'].strip(input({ faderText: '-6.0 dB', levelText: '-12.0 dB' })))
 	clean(s, 'ring-clean')
-	assert.ok(s.includes('>NoneLive<') && s.includes('-6.0<tspan') && s.includes('>-12.0 dB<') && s.includes('#34c759'), 'name, values, level arc')
+	assert.ok(s.includes('>NoneLive<') && s.includes('-6.0<tspan') && s.includes('#34c759'), 'name, fader value, level arc')
+	assert.ok(!s.includes('>-12.0 dB<'), 'no live level text (the arc shows it)')
 	assert.ok(!s.includes('<line') && !s.includes('>30<'), 'no scale ticks or numbers')
 	for (const o of [{ muted: true }, { leftDb: NaN, rightDb: NaN }, { name: '', faderText: '', levelText: '', fader: undefined, overlay: 'setup' }, { name: 'Streaming Mix Bus Left' }])
 		clean(DIAL_ONLY['ring-clean'].strip(input(o)), 'ring-clean variant')
