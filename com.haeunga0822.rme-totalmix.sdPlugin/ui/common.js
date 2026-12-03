@@ -20,7 +20,7 @@ const GLOBAL_BLOCK = `
 <sdpi-item label="Dials"><sdpi-select setting="meterStyle" global default="plugin">
 <option value="plugin">Plugin (default)</option><option value="classic">Mix Studio Classic</option><option value="modern">Mix Studio Modern</option>
 <option value="topping">Topping on Plate</option><option value="obs">On Air</option><option value="obs-wide">On Air Wide</option>
-<option value="big">Big number</option><option value="vu">VU Needle Drop</option><option value="ring">Level Arc</option>
+<option value="big">Big number</option><option value="vu">VU Needle Drop</option><option value="ring">Level Arc</option><option value="ring-clean">Level Arc Clean</option>
 </sdpi-select></sdpi-item>
 <sdpi-item label="Buttons"><sdpi-select setting="meterStyleKey" global default="same">
 <option value="same">Same as dials</option>
@@ -67,6 +67,7 @@ const TEXT = {
 	'Big number': ['큰 dB 숫자', '大きな dB 表示'],
 	'VU Needle Drop': ['VU Needle Drop (VU 바늘)', 'VU Needle Drop (VU 針)'],
 	'Level Arc': ['Level Arc (원형 게이지, 다이얼 전용)', 'Level Arc (円形ゲージ、ダイヤル専用)'],
+	'Level Arc Clean': ['Level Arc Clean (눈금 없는 원형 게이지, 다이얼 전용)', 'Level Arc Clean (目盛りなし円形ゲージ、ダイヤル専用)'],
 	'VU 0 VU reference': ['VU 0 VU 기준', 'VU 0 VU 基準'],
 	'VU peak offset (dB)': ['VU 피크 보정 (dB)', 'VU ピーク補正 (dB)'],
 	'VU Needle Drop only. TotalMix sends peaks, so this many dB is taken off.': ['VU 바늘에만 적용돼요. TotalMix는 피크 값을 보내서 이만큼 빼요.', 'VU 針にのみ適用されます。TotalMix はピーク値を送るため、この分を差し引きます。'],

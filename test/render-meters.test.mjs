@@ -209,10 +209,20 @@ test('the ring design draws on dials only: name, fader value with dB, live level
 	const v = { name: 'Mic', fader: dbToBar(0), left: dbToBar(-12), right: dbToBar(-14), faderDb: '0.0 dB', levelDb: '-12.0 dB', muted: false, peek: false, overlay: 'none' }
 	setMeterStyles('plugin', 'plugin')
 	const plainPair = renderButtonFader(v, 'top')
-	for (const key of ['same', 'ring']) {
-		setMeterStyles('ring', key)
-		assert.ok(renderVuStrip(v).includes('#4a9eff'), `dial draws the ring (${key})`)
-		assert.equal(renderButtonFader(v, 'top'), plainPair, `buttons stay on the plugin look (${key})`)
+	for (const [dial, key] of [['ring', 'same'], ['ring', 'ring'], ['ring-clean', 'same'], ['ring-clean', 'ring-clean']]) {
+		setMeterStyles(dial, key)
+		assert.ok(renderVuStrip(v).includes('#4a9eff'), `dial draws the ring (${dial}/${key})`)
+		assert.equal(renderButtonFader(v, 'top'), plainPair, `buttons stay on the plugin look (${dial}/${key})`)
 	}
 	setMeterStyle('plugin')
+})
+
+test('the clean ring has no scale, a bigger circle and the same values', async () => {
+	const { DIAL_ONLY } = await import('../dist/render/meters/index.js')
+	const s = save('ring-clean-strip', DIAL_ONLY['ring-clean'].strip(input({ faderText: '-6.0 dB', levelText: '-12.0 dB' })))
+	clean(s, 'ring-clean')
+	assert.ok(s.includes('>NoneLive<') && s.includes('-6.0<tspan') && s.includes('>-12.0 dB<') && s.includes('#34c759'), 'name, values, level arc')
+	assert.ok(!s.includes('<line') && !s.includes('>30<'), 'no scale ticks or numbers')
+	for (const o of [{ muted: true }, { leftDb: NaN, rightDb: NaN }, { name: '', faderText: '', levelText: '', fader: undefined, overlay: 'setup' }, { name: 'Streaming Mix Bus Left' }])
+		clean(DIAL_ONLY['ring-clean'].strip(input(o)), 'ring-clean variant')
 })
