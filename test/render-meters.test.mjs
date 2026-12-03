@@ -228,3 +228,29 @@ test('the clean ring has no scale, a bigger circle, the fader value and no live 
 	for (const o of [{ muted: true }, { leftDb: NaN, rightDb: NaN }, { name: '', faderText: '', levelText: '', fader: undefined, overlay: 'setup' }, { name: 'Streaming Mix Bus Left' }])
 		clean(DIAL_ONLY['ring-clean'].strip(input(o)), 'ring-clean variant')
 })
+
+test('peak-vu: the VU face with its needle on the peak level itself, on a dBFS scale', async () => {
+	const { setVuCalibration } = await import('../dist/render/meters/vu.js')
+	const d = SHARED_DESIGNS['peak-vu']
+	const angle = (svg) => {
+		const m = [...svg.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)" stroke="#111"/g)][0]
+		return Math.atan2(+m[3] - +m[1], +m[2] - +m[4])
+	}
+	const at = (o) => angle(save('peak-vu-strip-x', d.strip(input(o))))
+	const lv = (db) => at({ leftDb: db, rightDb: db - 3 })
+	assert.ok(lv(-40) < lv(-20) && lv(-20) < lv(-6) && lv(-6) < lv(0), 'needle rises with the level')
+	assert.equal(at({ fader: { db: -30 } }), at({ fader: { db: 6 } }), 'the fader does not move it')
+	setVuCalibration(-14, 12)
+	assert.equal(lv(-12), (setVuCalibration(), lv(-12)), 'VU calibration does not apply')
+	assert.equal(at({ muted: true }), lv(-Infinity), 'muted: needle at rest')
+	const s = d.strip(input())
+	for (const num of ['60', '40', '20', '10', '6', '0']) assert.ok(s.includes(`>${num}<`), `dBFS mark ${num}`)
+	assert.ok(!s.includes('>7<') && !s.includes('>5<') && !s.includes('>VU<') && !s.includes('dBFS'), 'no VU marks, no VU or dBFS label')
+	assert.ok(!d.pair(input(), 'left').includes('>20<'), 'no number cut by the gap between the keys')
+	for (const svg of [s, d.key(keyInput()), d.pair(input(), 'top'), d.pair(input(), 'left')]) assert.ok(svg.includes('>Level Meter<') && !svg.includes('…'), 'Level Meter on every face, uncut')
+	const lx = +/<text x="([\d.]+)"[^>]*>Level Meter</.exec(d.pair(input(), 'left'))[1]
+	assert.ok(lx + 40 < 144, 'on the wide pair it stays on the first key, off the gap')
+	assert.ok(!s.includes('class="mech"'), 'no movement drawing')
+	const tall = d.pair(input(), 'top')
+	assert.ok(tall.includes('>10<') && !tall.includes('>6<'), 'the tall face leaves out a number that would run into the one before')
+})

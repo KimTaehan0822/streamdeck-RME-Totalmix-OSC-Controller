@@ -6,7 +6,7 @@ Control **RME TotalMix FX** with the keys and dials of an Elgato Stream Deck. Fa
 
 ## Download
 
-Get `RME-TotalMix-StreamDeck-v<version>.zip` from the [latest release](https://github.com/KimTaehan0822/streamdeck-RME-Totalmix-OSC-Controller/releases/latest) page and unzip it. This README and the PDF manuals describe **v1.4.1**. It contains:
+Get `RME-TotalMix-StreamDeck-v<version>.zip` from the [latest release](https://github.com/KimTaehan0822/streamdeck-RME-Totalmix-OSC-Controller/releases/latest) page and unzip it. This README and the PDF manuals describe **v1.5.0**. It contains:
 
 - `RME-TotalMix.streamDeckPlugin`: the installer
 - The manual as PDF (one per language)
@@ -81,6 +81,7 @@ Pick the meter look under **▸ Meter design** in the settings screen. **Dials**
 | On Air / On Air Wide | OBS audio mixer look (-60 to 0 dB) |
 | Big number | A large fader value with slim L/R bars |
 | VU Needle Drop | An analogue VU needle |
+| VU Needle Peak | The VU needle look; the needle shows the TotalMix peak level as it comes (TotalMix meter scale, no averaging or peak offset) |
 | Level Arc | A half-circle gauge (dials only): scale, live level arc (green/yellow/red), blue fader arc, large fader value |
 | Level Arc Clean | A bigger half-circle gauge without the scale (dials only): live level arc, blue fader arc, large fader value |
 

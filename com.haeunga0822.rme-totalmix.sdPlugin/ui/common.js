@@ -20,13 +20,13 @@ const GLOBAL_BLOCK = `
 <sdpi-item label="Dials"><sdpi-select setting="meterStyle" global default="plugin">
 <option value="plugin">Plugin (default)</option><option value="classic">Mix Studio Classic</option><option value="modern">Mix Studio Modern</option>
 <option value="topping">Topping on Plate</option><option value="obs">On Air</option><option value="obs-wide">On Air Wide</option>
-<option value="big">Big number</option><option value="vu">VU Needle Drop</option><option value="ring">Level Arc</option><option value="ring-clean">Level Arc Clean</option>
+<option value="big">Big number</option><option value="vu">VU Needle Drop</option><option value="peak-vu">VU Needle Peak</option><option value="ring">Level Arc</option><option value="ring-clean">Level Arc Clean</option>
 </sdpi-select></sdpi-item>
 <sdpi-item label="Buttons"><sdpi-select setting="meterStyleKey" global default="same">
 <option value="same">Same as dials</option>
 <option value="plugin">Plugin (default)</option><option value="classic">Mix Studio Classic</option><option value="modern">Mix Studio Modern</option>
 <option value="topping">Topping on Plate</option><option value="obs">On Air</option><option value="obs-wide">On Air Wide</option>
-<option value="big">Big number</option><option value="vu">VU Needle Drop</option>
+<option value="big">Big number</option><option value="vu">VU Needle Drop</option><option value="peak-vu">VU Needle Peak</option>
 </sdpi-select></sdpi-item>
 <sdpi-item class="vu-only" style="display:none" label="VU 0 VU reference"><sdpi-select setting="vuReference" global default="-18">
 <option value="-14">-14 dBFS</option><option value="-18">-18 dBFS</option><option value="-20">-20 dBFS</option>
@@ -66,6 +66,7 @@ const TEXT = {
 	'On Air Wide': ['On Air Wide (방송 와이드)', 'On Air Wide (放送ワイド)'],
 	'Big number': ['큰 dB 숫자', '大きな dB 表示'],
 	'VU Needle Drop': ['VU Needle Drop (VU 바늘)', 'VU Needle Drop (VU 針)'],
+	'VU Needle Peak': ['VU Needle Peak (피크 바늘)', 'VU Needle Peak (ピーク針)'],
 	'Level Arc': ['Level Arc (원형 게이지, 다이얼 전용)', 'Level Arc (円形ゲージ、ダイヤル専用)'],
 	'Level Arc Clean': ['Level Arc Clean (눈금 없는 원형 게이지, 다이얼 전용)', 'Level Arc Clean (目盛りなし円形ゲージ、ダイヤル専用)'],
 	'VU 0 VU reference': ['VU 0 VU 기준', 'VU 0 VU 基準'],

@@ -6,7 +6,7 @@ Elgato Stream Deck의 키와 다이얼로 **RME TotalMix FX**를 조작하는 �
 
 ## 다운로드
 
-[최신 릴리즈](https://github.com/KimTaehan0822/streamdeck-RME-Totalmix-OSC-Controller/releases/latest) 페이지에서 `RME-TotalMix-StreamDeck-v<버전>.zip`을 받아 압축을 풉니다. 이 문서와 PDF 사용설명서는 **v1.4.1** 기준입니다. 안에 들어 있는 파일은 아래와 같습니다.
+[최신 릴리즈](https://github.com/KimTaehan0822/streamdeck-RME-Totalmix-OSC-Controller/releases/latest) 페이지에서 `RME-TotalMix-StreamDeck-v<버전>.zip`을 받아 압축을 풉니다. 이 문서와 PDF 사용설명서는 **v1.5.0** 기준입니다. 안에 들어 있는 파일은 아래와 같습니다.
 
 - `RME-TotalMix.streamDeckPlugin`: 설치 파일
 - 사용설명서 PDF (언어별로 하나씩)
@@ -81,6 +81,7 @@ Elgato Stream Deck의 키와 다이얼로 **RME TotalMix FX**를 조작하는 �
 | On Air / On Air Wide | OBS 오디오 믹서 모양(-60~0 dB) |
 | Big number | 큰 페이더 숫자와 가는 L/R 막대 |
 | VU Needle Drop | 아날로그 VU 바늘 |
+| VU Needle Peak | VU 바늘 모양. 바늘이 TotalMix 피크 레벨을 그대로 가리킵니다(TotalMix 레벨미터 눈금, 평균과 피크 보정 없음) |
 | Level Arc | 반원 게이지(다이얼 전용): 눈금, 실시간 레벨 호(초록·노랑·빨강), 파란 페이더 호, 가운데 큰 페이더 값 |
 | Level Arc Clean | 눈금 없이 더 큰 반원 게이지(다이얼 전용): 실시간 레벨 호, 파란 페이더 호, 가운데 큰 페이더 값 |
 
