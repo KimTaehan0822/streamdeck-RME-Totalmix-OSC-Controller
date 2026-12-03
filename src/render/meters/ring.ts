@@ -67,18 +67,17 @@ function draw(look: Look, v: MeterInput): string {
 		const [dx, dy] = pt(fr, ff)
 		b += `<circle cx="${n(dx)}" cy="${n(dy)}" r="5.5" fill="#fff"/>`
 	}
-	// Middle: the live level small near the top of the opening, the fader value large low in it, where the arc is widest
-	// (MUTED while muted, unless the fader was just adjusted).
-	if (v.levelText) b += plainText(CX, n(CY - 8 - look.big * 0.75), v.levelText, { size: fitSize(v.levelText, look.level, fr * 1.2, 9), fill: '#7ed99a' })
+	// Middle: the fader value large (MUTED while muted, unless the fader was just adjusted), the live level small under it.
 	const mutedNow = v.muted && !v.peek
 	const big = mutedNow ? 'MUTED' : v.faderText.replace(/\s*dB$/, '')
 	if (big) {
-		const room = 2 * Math.sqrt(fr * fr - 18 * 18) - 12
+		const room = 2 * Math.sqrt(fr * fr - 30 * 30) - 10
 		const unit = !mutedNow && /dB$/.test(v.faderText)
 		const size = fitSize(big, look.big, unit ? room - look.big * 0.55 : room, 11)
 		const tspan = unit ? `<tspan font-size="${n(size * 0.4)}" fill="#9aa4b2" dx="2">dB</tspan>` : ''
-		b += plainText(CX, CY - 6, fitText(big, size, room + 4), { size, fill: mutedNow ? MUTED_RED : '#fff' }).replace('</text>', `${tspan}</text>`)
+		b += plainText(CX, CY - 19, fitText(big, size, room + 4), { size, fill: mutedNow ? MUTED_RED : '#fff' }).replace('</text>', `${tspan}</text>`)
 	}
+	if (v.levelText) b += plainText(CX, CY - 2, v.levelText, { size: fitSize(v.levelText, look.level, fr * 1.5, 9), fill: '#7ed99a' })
 	// Badge (48V etc.) at the top right; the name under the circle, between the ends of the scale.
 	if (v.badge) b += plainText(196, 12, fitText(v.badge.text, 12, 40), { size: 12, fill: v.badge.fill, anchor: 'end' })
 	if (v.name) {
