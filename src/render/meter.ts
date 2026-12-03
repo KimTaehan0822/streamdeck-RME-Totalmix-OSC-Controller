@@ -1,6 +1,6 @@
 import { dbToBar } from '../protocol/fader-curve.js'
 import { KEY, NAME_WIDTH, fitSize, fitText, frame, plainText, type Overlay } from './svg.js'
-import { SHARED_DESIGNS, isSharedDesign, type MeterInput, type SharedDesign } from './meters/index.js'
+import { DIAL_ONLY, SHARED_DESIGNS, isDialOnly, isSharedDesign, type DialOnlyDesign, type MeterInput, type SharedDesign } from './meters/index.js'
 
 // Ported from the Companion module's "Fader + VU meter" dial and two-key button fader presets (src/presets.ts).
 // Companion lays elements out in 0–100 units of the canvas; Scale.sx/sy convert those units to SVG pixels.
@@ -37,10 +37,13 @@ export type MeterStyle = 'plugin' | 'classic' | 'modern'
 let style: MeterStyle = 'plugin'
 /** One of the designs in ./meters (drawn from the shared input); undefined = one of the three above. */
 let shared: SharedDesign | undefined
+/** A dial-only design (./meters DIAL_ONLY), chosen for dials. */
+let dialOnly: DialOnlyDesign | undefined
 function select(value: unknown): void {
 	// The +4 and +10 dBu VU choices (before the dBFS calibration) are the one VU design now.
 	if (value === 'vu4' || value === 'vu10') value = 'vu'
 	shared = isSharedDesign(value) ? value : undefined
+	dialOnly = isDialOnly(value) ? value : undefined
 	style = value === 'classic' || value === 'modern' ? value : 'plugin'
 }
 // Dials and buttons (Fader key, two-key fader) each keep their own choice; the drawing reads the module state, so each
@@ -51,6 +54,7 @@ let keyChoice: unknown = 'plugin'
 export function setMeterStyles(dial: unknown, key: unknown): void {
 	dialChoice = dial
 	keyChoice = key === undefined || key === null || key === '' || key === 'same' ? dial : key
+	if (isDialOnly(keyChoice)) keyChoice = 'plugin'
 }
 /** One design for dials and buttons alike. */
 export function setMeterStyle(value: unknown): void {
@@ -218,6 +222,7 @@ export function renderVuStrip(v: MeterView): string {
 	return forDials(() => drawVuStrip(v))
 }
 function drawVuStrip(v: MeterView): string {
+	if (dialOnly) return DIAL_ONLY[dialOnly].strip(toInput(v))
 	const design = sharedDesign()
 	if (design) return design.strip(toInput(v))
 	const s: Scale = { sx: 2, sy: 1, vertical: false, min: 0, max: 1 }

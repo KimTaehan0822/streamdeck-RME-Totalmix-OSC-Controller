@@ -189,3 +189,30 @@ test('the VU needle reads an average over about 300 ms, so a short burst stays l
 	forgetNeedle('avg')
 	setNeedleClock(Date.now)
 })
+
+test('the ring design draws on dials only: name, fader value with dB, live level, scale numbers; buttons keep the plugin look', async () => {
+	const { DIAL_ONLY } = await import('../dist/render/meters/index.js')
+	const { setMeterStyles } = await import('../dist/render/meter.js')
+	const strip = (o) => save(`ring-strip-${o.label ?? 'x'}`, DIAL_ONLY.ring.strip(input(o)))
+	const s = strip({ label: 'normal', faderText: '-6.0 dB', levelText: '-12.0 dB' })
+	clean(s, 'ring')
+	assert.ok(s.includes('>NoneLive<') && s.includes('-6.0<tspan') && s.includes('>dB</tspan>') && s.includes('>-12.0 dB<'), 'name, fader value + dB, live level')
+	for (const num of ['60', '50', '40', '30', '20', '10', '0']) assert.ok(s.includes(`>${num}<`), `scale number ${num}`)
+	assert.ok(s.includes('#34c759'), 'live level arc is drawn')
+	const m = strip({ label: 'muted', muted: true })
+	assert.ok(m.includes('MUTED') && !m.includes('#4a9eff') && !m.includes('#34c759'), 'muted: MUTED and grey arcs')
+	assert.ok(strip({ muted: true, peek: true, faderText: '-3.5 dB' }).includes('-3.5'), 'peek shows the fader value')
+	for (const [label, o] of [['silence', { leftDb: -Infinity, rightDb: -Infinity, levelText: '' }], ['nan', { leftDb: NaN, rightDb: NaN }], ['gain', { fader: { linear: 0.5 }, faderText: 'Gain +12.0 dB', badge: { text: '48V', fill: 'rgb(40,140,255)' } }], ['empty', { name: '', faderText: '', levelText: '', fader: undefined, overlay: 'setup' }], ['long', { name: 'Streaming Mix Bus Left' }], ['hangul', { name: '보컬 마이크' }]])
+		clean(strip({ label, ...o }), `ring ${label}`)
+	assert.ok(!strip({ leftDb: -Infinity, rightDb: -Infinity }).includes('#34c759'), 'silence lights no level')
+
+	const v = { name: 'Mic', fader: dbToBar(0), left: dbToBar(-12), right: dbToBar(-14), faderDb: '0.0 dB', levelDb: '-12.0 dB', muted: false, peek: false, overlay: 'none' }
+	setMeterStyles('plugin', 'plugin')
+	const plainPair = renderButtonFader(v, 'top')
+	for (const key of ['same', 'ring']) {
+		setMeterStyles('ring', key)
+		assert.ok(renderVuStrip(v).includes('#4a9eff'), `dial draws the ring (${key})`)
+		assert.equal(renderButtonFader(v, 'top'), plainPair, `buttons stay on the plugin look (${key})`)
+	}
+	setMeterStyle('plugin')
+})
