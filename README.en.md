@@ -6,7 +6,7 @@ Control **RME TotalMix FX** with the keys and dials of an Elgato Stream Deck. Fa
 
 ## Download
 
-Get `RME-TotalMix-StreamDeck-v<version>.zip` from the [latest release](https://github.com/KimTaehan0822/streamdeck-RME-Totalmix-OSC-Controller/releases/latest) page and unzip it. This README and the PDF manuals describe **v1.5.0**. It contains:
+Get `RME-TotalMix-StreamDeck-v<version>.zip` from the [latest release](https://github.com/KimTaehan0822/streamdeck-RME-Totalmix-OSC-Controller/releases/latest) page and unzip it. This README and the PDF manuals describe **v1.5.1**. It contains:
 
 - `RME-TotalMix.streamDeckPlugin`: the installer
 - The manual as PDF (one per language)
@@ -170,6 +170,7 @@ See the PDF manual for every option of each action.
 
 - **It stays OFFLINE:** Check that the TotalMix OSC ports match the plugin's TotalMix port / Feedback port. If another program uses the same ports, change them as in "Connection settings" above.
 - **The level meters do not move:** Check that Send Peak Level Data is on in TotalMix.
+- **Settings such as the meter design reset when Stream Deck restarts:** after some Windows updates the Stream Deck app cannot read back saved plugin settings. From v1.5.1 the plugin also keeps a copy in `%APPDATA%\com.haeunga0822.rme-totalmix\settings-backup.json` and restores it when the app hands over empty settings. The copy is made once you change a setting.
 - **A key keeps repeating although I let go:** Press it once more to stop. Inside a Multi Action, keys run once without repeating.
 
 ## Building it yourself

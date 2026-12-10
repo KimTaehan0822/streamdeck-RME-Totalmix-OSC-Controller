@@ -6,7 +6,7 @@ Elgato Stream Deck のキーとダイヤルで **RME TotalMix FX** を操作す�
 
 ## ダウンロード
 
-[最新リリース](https://github.com/KimTaehan0822/streamdeck-RME-Totalmix-OSC-Controller/releases/latest)ページから `RME-TotalMix-StreamDeck-v<バージョン>.zip` をダウンロードして展開します。この README と PDF 取扱説明書は **v1.5.0** に対応しています。中身は次のとおりです。
+[最新リリース](https://github.com/KimTaehan0822/streamdeck-RME-Totalmix-OSC-Controller/releases/latest)ページから `RME-TotalMix-StreamDeck-v<バージョン>.zip` をダウンロードして展開します。この README と PDF 取扱説明書は **v1.5.1** に対応しています。中身は次のとおりです。
 
 - `RME-TotalMix.streamDeckPlugin`: インストールファイル
 - 取扱説明書 PDF(言語ごとに1つ)
@@ -170,6 +170,7 @@ VU Dial は設定画面の **▸ Press actions** で、押したときと、押�
 
 - **ずっと OFFLINE のまま:** TotalMix の OSC ポートとプラグインの TotalMix port / Feedback port が合っているか確認してください。ほかのプログラムが同じポートを使っている場合は、上の「接続設定」のとおりポートを変更してください。
 - **レベルメーターが動かない:** TotalMix で Send Peak Level Data がオンになっているか確認してください。
+- **Stream Deck を再起動するとメーターデザインなどの設定が初期化される:** 一部の Windows アップデート後、Stream Deck アプリが保存済みのプラグイン設定を読み込めないことがあります。v1.5.1 からプラグインが設定を `%APPDATA%\com.haeunga0822.rme-totalmix\settings-backup.json` にもバックアップし、アプリが設定を読み込めないときはこのバックアップから復元します。バックアップは設定を一度変更した時点から作られます。
 - **キーを離したのに繰り返しが止まらない:** そのキーをもう一度押すと止まります。Multi Action の中では繰り返さず1回だけ動作します。
 
 ## 自分でビルドする
