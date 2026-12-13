@@ -3,6 +3,7 @@ import test from 'node:test'
 import { TotalMixConnection } from '../dist/connection.js'
 import { ButtonFaderAction, FaderAction, PanAction, PanDialAction, VuDialAction } from '../dist/actions/faders.js'
 import { dbToNormalized, normalizedToDb } from '../dist/protocol/fader-curve.js'
+import { setMeterStyle } from '../dist/render/meter.js'
 
 const settings = { host: '127.0.0.1', targetPort: 7001, feedbackPort: 9001, syncTimeoutMs: 50 }
 const wait = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -470,5 +471,36 @@ test('a title set in the Stream Deck app replaces the drawn channel name on valu
 	assert.doesNotMatch(k.images.at(-1), />Music</)
 	assert.match(k.images.at(-1), />-10\.0 dB</)
 	await key.onWillDisappear(k.appear)
+	conn.stop()
+})
+
+test('fader step keys show which way they go under the whole meter, in every design', async () => {
+	const { conn, msg } = setup()
+	msg('/mix/in/1/2/faderlin', dbToNormalized(-10))
+	const draw = async (extra) => {
+		const key = new FaderAction(conn)
+		const k = fake('k', false, { row: 'input', channel: 1, destination: 2, unit: 'db', value2: '3', displayName: 'Music', ...extra })
+		await key.onWillAppear(k.appear)
+		await wait()
+		await key.onWillDisappear(k.appear)
+		return k.images.at(-1)
+	}
+	const band = (svg, text) => new RegExp(`<rect y="114"[^>]*fill="(rgb[^"]+)"/><text[^>]*>${text}</text>`).exec(svg)?.[1]
+	for (const style of ['plugin', 'classic', 'modern', 'topping', 'obs', 'obs-wide', 'big', 'vu', 'peak-vu']) {
+		setMeterStyle(style)
+		const raise = await draw({ mode: 'step', value: '1' })
+		const up = band(raise, '\\+1')
+		const down = band(await draw({ mode: 'step', value: '-1' }), '−1')
+		assert.ok(up && down && up !== down, `${style}: ${up} ${down}`)
+		assert.match(raise, />Music</, style)
+		// Shrunk in height only: the meter still runs from edge to edge, as without the band.
+		const [, shift, k] = /translate\(([\d.]+) [\d.]+\) scale\(([\d.]+)\)/.exec(raise)
+		const boxes = [...raise.split('<rect y="114"')[0].matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)].map((m) => [+shift + m[1] * k, +shift + (+m[1] + +m[2]) * k])
+		assert.ok(Math.min(...boxes.map((b) => b[0])) <= 12 && Math.max(...boxes.map((b) => b[1])) >= 132, `${style}: ${JSON.stringify(boxes)}`)
+		assert.match(raise, />-10\.0/, style)
+		assert.equal(raise.match(/<svg/g).length, 1, `${style}: one svg element`)
+		for (const mode of ['set', 'alternate']) assert.doesNotMatch(await draw({ mode, value: '1' }), />\+1</, style)
+	}
+	setMeterStyle('plugin')
 	conn.stop()
 })

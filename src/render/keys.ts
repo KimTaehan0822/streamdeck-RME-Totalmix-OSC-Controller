@@ -30,35 +30,59 @@ export interface ValueKeyView {
 	bar?: number
 	/** Level meter drawn in place of the plain bar. */
 	meter?: MeterBars
+	/** Amount a press adds: a coloured band tells a raise key from a lower key. */
+	step?: number
 	overlay: Overlay
 }
 
 export function renderValueKey(v: ValueKeyView): string {
 	return v.meter ? forKeys(() => drawValueKey(v)) : drawValueKey(v)
 }
-function drawValueKey(v: ValueKeyView): string {
+
+/** The amount on blue (raise) or orange (lower), along the bottom edge. */
+function stepBand(v: ValueKeyView, height: number): string {
+	const step = v.step ?? 0
+	const up = step > 0
+	const text = (up ? '+' : '−') + Math.abs(step)
+	// shortcut: no drawn title means the app draws the user's, at the bottom by default; read titleAlignment if users move it to the top.
+	const y = v.title ? KEY - height : 0
+	const size = fitSize(text, 28, NAME_WIDTH, 10)
+	return `<rect y="${y}" width="${KEY}" height="${height}" fill="${up ? 'rgb(0,110,220)' : 'rgb(190,75,0)'}"/>` + plainText(72, y + height / 2 + 10, fitText(text, size), { size, fill: WHITE })
+}
+
+/** w is wider than a key only for a key that is then scaled down above a step band. */
+function drawValueKey(v: ValueKeyView, w = KEY): string {
+	if (v.step && v.meter) {
+		// A meter design fills the whole key, so it shrinks to make room for the band; drawn wider first, it still fills the width.
+		const band = 30
+		const k = (KEY - band) / KEY
+		const key = drawValueKey({ ...v, step: undefined, overlay: 'none' }, KEY / k).replace(/^<svg[^>]*>|<\/svg>$/g, '')
+		return frame(KEY, KEY, `<g transform="translate(0 ${v.title ? 0 : band}) scale(${k.toFixed(5)})">${key}</g>` + stepBand(v, band), v.overlay)
+	}
 	// A shared meter design draws the whole key, not only the meter strip.
 	const design = v.meter && sharedDesign()
 	if (design && v.meter) {
 		const m = v.meter
 		const fader = m.fader === undefined ? undefined : { db: barToDb(m.fader) }
-		return design.key({ title: v.title, value: v.value, meter: { leftDb: barToDb(m.left), rightDb: barToDb(m.right), fader, muted: m.muted }, overlay: v.overlay })
+		return design.key({ title: v.title, value: v.value, meter: { leftDb: barToDb(m.left), rightDb: barToDb(m.right), fader, muted: m.muted }, width: w, overlay: v.overlay })
 	}
-	const title = wrapFit(v.title, 26, NAME_WIDTH, 10)
+	const room = w - KEY + NAME_WIDTH
+	const title = wrapFit(v.title, 26, room, 10)
 	let body =
 		title.lines.length === 1
-			? plainText(72, 40, fitText(v.title, title.size), { size: title.size, fill: WHITE })
-			: textBlock(wrapFit(v.title, 24, NAME_WIDTH, 10), 31, WHITE)
+			? plainText(w / 2, 40, fitText(v.title, title.size, w - 8), { size: title.size, fill: WHITE })
+			: textBlock(wrapFit(v.title, 24, room, 10), 31, WHITE, w / 2)
 	// A value too wide at 34 px (e.g. "-12.5 dB") steps down to 26 px, then shrinks further rather than being cut.
 	// A meter key keeps one size: its dB value changes length as the fader moves, and the size would jump with it.
-	const size = v.meter ? 26 : fitText(v.value, 34, NAME_WIDTH) === v.value ? 34 : fitSize(v.value, 26, NAME_WIDTH, 10)
-	body += plainText(72, 90, fitText(v.value, size), { size, fill: WHITE })
-	if (v.meter) body += renderKeyMeter(v.meter)
+	const size = v.meter ? 26 : fitText(v.value, 34, room) === v.value ? 34 : fitSize(v.value, 26, room, 10)
+	body += plainText(w / 2, 90, fitText(v.value, size, w - 8), { size, fill: WHITE })
+	if (v.meter) body += renderKeyMeter(v.meter, w)
 	else if (v.bar !== undefined) {
-		const w = Math.round(Math.min(1, Math.max(0, v.bar)) * 124)
-		body += `<rect x="10" y="108" width="124" height="14" fill="#333"/><rect x="10" y="108" width="${w}" height="14" fill="rgb(40,140,255)"/>`
+		const filled = Math.round(Math.min(1, Math.max(0, v.bar)) * 124)
+		body += `<rect x="10" y="108" width="124" height="14" fill="#333"/><rect x="10" y="108" width="${filled}" height="14" fill="rgb(40,140,255)"/>`
 	}
-	return frame(KEY, KEY, body, v.overlay)
+	if (v.step) body += stepBand(v, 38)
+	return frame(w, KEY, body, v.overlay)
 }
 
 export interface SnapshotKeyView {
@@ -92,7 +116,11 @@ export function renderValueStrip(v: ValueStripView): string {
 		const w = Math.round(Math.min(1, Math.max(0, v.bar)) * 180)
 		body += `<rect x="10" y="50" width="180" height="14" fill="#333"/><rect x="10" y="50" width="${w}" height="14" fill="rgb(40,140,255)"/>`
 	}
-	body += plainText(100, 92, fitText(v.value, 19, 120), { size: 19, fill: WHITE })
+	if (v.bar === undefined) {
+		// Nothing else on the strip, so the value takes the room.
+		const size = fitSize(v.value, 40, 184, 16)
+		body += plainText(100, 76, fitText(v.value, size, 184), { size, fill: WHITE })
+	} else body += plainText(100, 92, fitText(v.value, 19, 120), { size: 19, fill: WHITE })
 	if (v.note) body += plainText(192, 92, v.note, { size: 13, fill: 'rgb(150,150,150)', anchor: 'end' })
 	return frame(200, 100, body, v.overlay)
 }

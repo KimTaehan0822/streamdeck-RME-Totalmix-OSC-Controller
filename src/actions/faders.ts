@@ -200,7 +200,7 @@ export class ButtonFaderAction extends FaderFamilyAction {
 const SETUP_KEY = renderValueKey({ title: '', value: '', overlay: 'setup' })
 
 abstract class ValueKeyAction extends FaderFamilyAction {
-	protected abstract show(t: MixTarget): Pick<ValueKeyView, 'value' | 'bar' | 'meter'>
+	protected abstract show(t: MixTarget, s: JsonObject): Pick<ValueKeyView, 'value' | 'bar' | 'meter' | 'step'>
 	protected abstract send(id: string, t: MixTarget, set: boolean, value: number, s: JsonObject): void
 	/** Current value on the same scale as the settings' values, for the alternate mode. */
 	protected abstract current(t: MixTarget, s: JsonObject): number | undefined
@@ -224,7 +224,7 @@ abstract class ValueKeyAction extends FaderFamilyAction {
 		const t = targetOf(s)
 		if (!t || !this.valid(s)) return SETUP_KEY
 		// A title set in the Stream Deck app (per state) is drawn by the app, so the channel name steps aside.
-		return renderValueKey({ title: ctx.userTitle ? '' : this.displayName(t, s), ...this.show(t), overlay: ctx.overlay })
+		return renderValueKey({ title: ctx.userTitle ? '' : this.displayName(t, s), ...this.show(t, s), overlay: ctx.overlay })
 	}
 
 	override onKeyDown(ev: KeyDownEvent<JsonObject>): void {
@@ -244,9 +244,9 @@ export class FaderAction extends ValueKeyAction {
 		return super.valid(s) && !!pick(s.unit ?? 'db', UNITS)
 	}
 
-	protected show(t: MixTarget) {
+	protected show(t: MixTarget, s: JsonObject) {
 		const c = this.connection
-		return { value: faderDb(c, t), meter: { fader: faderBar(c, t), left: levelBar(c, t, 'left'), right: levelBar(c, t, 'right'), muted: muted(c, t) } }
+		return { value: faderDb(c, t), step: s.mode === 'step' ? num(s.value) : undefined, meter: { fader: faderBar(c, t), left: levelBar(c, t, 'left'), right: levelBar(c, t, 'right'), muted: muted(c, t) } }
 	}
 
 	protected current(t: MixTarget, s: JsonObject): number | undefined {

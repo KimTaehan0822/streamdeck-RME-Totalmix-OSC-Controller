@@ -6,7 +6,7 @@ Control **RME TotalMix FX** with the keys and dials of an Elgato Stream Deck. Fa
 
 ## Download
 
-Get `RME-TotalMix-StreamDeck-v<version>.zip` from the [latest release](https://github.com/KimTaehan0822/streamdeck-RME-Totalmix-OSC-Controller/releases/latest) page and unzip it. This README and the PDF manuals describe **v1.5.1**. It contains:
+Get `RME-TotalMix-StreamDeck-v<version>.zip` from the [latest release](https://github.com/KimTaehan0822/streamdeck-RME-Totalmix-OSC-Controller/releases/latest) page and unzip it. This README and the PDF manuals describe **v1.5.2**. It contains:
 
 - `RME-TotalMix.streamDeckPlugin`: the installer
 - The manual as PDF (one per language)
@@ -134,6 +134,10 @@ Suggested: **5** for music streams, **3** to calibrate with a test sine, around 
 | Global FX (Reverb / Echo) | Global reverb, echo on/off |
 | FX parameter | Set, adjust or alternate an FX parameter between two values |
 
+In the **Step by value** mode, Fader and FX parameter keys show how much one press changes: a **blue band** with e.g. `+1` on a key that raises, an **orange band** with `−1` on a key that lowers. On keys with a title set in the Stream Deck app the band sits at the top.
+
+FX parameter keys and the FX Parameter Dial stay within the range of each parameter. Reverb and echo volume run from -65 dB to +6 dB.
+
 The **Alternate two values** mode of the Fader, Pan and FX parameter keys switches between Value 1 and Value 2 on each press (e.g. -10 dB ↔ -30 dB; on a Fader, -65 dB or lower is mute). The key has two states, so you can set an icon and title per state in the Stream Deck app. Keys placed before v1.2.0 need to be deleted and placed again to get the second state.
 
 **Dials (Stream Deck +)**
@@ -170,7 +174,7 @@ See the PDF manual for every option of each action.
 
 - **It stays OFFLINE:** Check that the TotalMix OSC ports match the plugin's TotalMix port / Feedback port. If another program uses the same ports, change them as in "Connection settings" above.
 - **The level meters do not move:** Check that Send Peak Level Data is on in TotalMix.
-- **Settings such as the meter design reset when Stream Deck restarts:** after some Windows updates the Stream Deck app cannot read back saved plugin settings. From v1.5.1 the plugin also keeps a copy in `%APPDATA%\com.haeunga0822.rme-totalmix\settings-backup.json` and restores it when the app hands over empty settings. The copy is made once you change a setting.
+- **Settings such as the meter design reset when Stream Deck restarts:** after some Windows updates the Stream Deck app cannot read back saved plugin settings. From v1.5.1 the plugin also keeps a copy in `%APPDATA%\com.haeunga0822.rme-totalmix\settings-backup.json` and a second one in `%LOCALAPPDATA%\com.haeunga0822.rme-totalmix\settings-backup.json`, and restores them when the app hands over empty settings. The copy is made once you change a setting.
 - **A key keeps repeating although I let go:** Press it once more to stop. Inside a Multi Action, keys run once without repeating.
 
 ## Building it yourself

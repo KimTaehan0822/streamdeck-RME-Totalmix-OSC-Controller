@@ -91,11 +91,11 @@ export function wrapFit(text: string, size: number, maxWidth: number, min: numbe
 }
 
 /** Lines centred as a block on cy. */
-export function textBlock(block: { lines: string[]; size: number }, cy: number, fill: string): string {
+export function textBlock(block: { lines: string[]; size: number }, cy: number, fill: string, cx = KEY / 2): string {
 	const { lines, size } = block
 	const step = size * 1.1
 	const first = cy - (step * (lines.length - 1)) / 2 + size * 0.35
-	return lines.map((line, i) => plainText(72, +(first + i * step).toFixed(1), fitText(line, size), { size, fill })).join('')
+	return lines.map((line, i) => plainText(cx, +(first + i * step).toFixed(1), fitText(line, size, cx * 2 - 8), { size, fill })).join('')
 }
 
 export function frame(width: number, height: number, body: string, overlay: Overlay): string {

@@ -155,10 +155,11 @@ function design(style: Style): MeterDesign {
 
 	/** Name at the top, value (or MUTED) in the middle, meter below: the OBS volume key. */
 	function key(v: MeterKeyInput): string {
-		const name = nameBlock(v.title, { x: KEY / 2, top: 6, width: NAME_WIDTH, height: 50, maxLines: 2, size: 36, minSize: 14 })
+		const w = v.width ?? KEY
+		const name = nameBlock(v.title, { x: w / 2, top: 6, width: w - KEY + NAME_WIDTH, height: 50, maxLines: 2, size: 36, minSize: 14 })
 		const [text, fill] = v.meter.muted ? ['MUTED', MUTED_RED] : [v.value, WHITE]
-		const status = plainText(KEY / 2, 92, fitText(text, fitSize(text, 40, KEY - 8, 14), KEY - 4), { size: fitSize(text, 40, KEY - 8, 14), fill })
-		return frame(KEY, KEY, name + status + obsMeter({ x: 12, y: 104, w: 120, h: 13 }, false, view(style, v.meter), 2, 11), v.overlay)
+		const status = plainText(w / 2, 92, fitText(text, fitSize(text, 40, w - 8, 14), w - 4), { size: fitSize(text, 40, w - 8, 14), fill })
+		return frame(w, KEY, name + status + obsMeter({ x: 12, y: 104, w: w - 24, h: 13 }, false, view(style, v.meter), 2, 11), v.overlay)
 	}
 	return { strip, pair, key }
 }

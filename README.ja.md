@@ -6,7 +6,7 @@ Elgato Stream Deck のキーとダイヤルで **RME TotalMix FX** を操作す�
 
 ## ダウンロード
 
-[最新リリース](https://github.com/KimTaehan0822/streamdeck-RME-Totalmix-OSC-Controller/releases/latest)ページから `RME-TotalMix-StreamDeck-v<バージョン>.zip` をダウンロードして展開します。この README と PDF 取扱説明書は **v1.5.1** に対応しています。中身は次のとおりです。
+[最新リリース](https://github.com/KimTaehan0822/streamdeck-RME-Totalmix-OSC-Controller/releases/latest)ページから `RME-TotalMix-StreamDeck-v<バージョン>.zip` をダウンロードして展開します。この README と PDF 取扱説明書は **v1.5.2** に対応しています。中身は次のとおりです。
 
 - `RME-TotalMix.streamDeckPlugin`: インストールファイル
 - 取扱説明書 PDF(言語ごとに1つ)
@@ -134,6 +134,10 @@ Elgato Stream Deck のキーとダイヤルで **RME TotalMix FX** を操作す�
 | Global FX (Reverb / Echo) | グローバルリバーブ、エコーのオン/オフ |
 | FX parameter | FX パラメーターの設定、調整、または2つの値を交互に |
 
+Fader と FX parameter キーを **Step by value** モードで使うと、上げるキーには**青い帯**と `+1`、下げるキーには**オレンジの帯**と `−1` のように、1回で変わる量が表示されます。Stream Deck アプリでタイトルを付けたキーでは、帯は上側に表示されます。
+
+FX parameter キーと FX Parameter Dial の値は、項目ごとに決まった範囲の中だけで動きます。リバーブとエコーの音量は -65 dB から +6 dB までです。
+
 Fader、Pan、FX parameter キーの **Alternate two values** モードは、押すたびに Value 1 と Value 2 を切り替えます(例: -10 dB ↔ -30 dB、Fader では -65 dB 以下はミュート)。キーの状態が2つあるので、Stream Deck アプリで状態ごとにアイコンとタイトルを設定できます。v1.2.0 より前に置いたキーは、削除して置き直すと2つ目の状態が使えます。
 
 **ダイヤル(Stream Deck +)**
@@ -170,7 +174,7 @@ VU Dial は設定画面の **▸ Press actions** で、押したときと、押�
 
 - **ずっと OFFLINE のまま:** TotalMix の OSC ポートとプラグインの TotalMix port / Feedback port が合っているか確認してください。ほかのプログラムが同じポートを使っている場合は、上の「接続設定」のとおりポートを変更してください。
 - **レベルメーターが動かない:** TotalMix で Send Peak Level Data がオンになっているか確認してください。
-- **Stream Deck を再起動するとメーターデザインなどの設定が初期化される:** 一部の Windows アップデート後、Stream Deck アプリが保存済みのプラグイン設定を読み込めないことがあります。v1.5.1 からプラグインが設定を `%APPDATA%\com.haeunga0822.rme-totalmix\settings-backup.json` にもバックアップし、アプリが設定を読み込めないときはこのバックアップから復元します。バックアップは設定を一度変更した時点から作られます。
+- **Stream Deck を再起動するとメーターデザインなどの設定が初期化される:** 一部の Windows アップデート後、Stream Deck アプリが保存済みのプラグイン設定を読み込めないことがあります。v1.5.1 からプラグインが設定を `%APPDATA%\com.haeunga0822.rme-totalmix\settings-backup.json` と `%LOCALAPPDATA%\com.haeunga0822.rme-totalmix\settings-backup.json` にもバックアップし、アプリが設定を読み込めないときはこのバックアップから復元します。バックアップは設定を一度変更した時点から作られます。
 - **キーを離したのに繰り返しが止まらない:** そのキーをもう一度押すと止まります。Multi Action の中では繰り返さず1回だけ動作します。
 
 ## 自分でビルドする

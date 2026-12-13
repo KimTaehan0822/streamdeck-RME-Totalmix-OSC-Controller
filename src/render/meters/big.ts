@@ -96,10 +96,11 @@ function pair(v: MeterInput, role: FaderRole): string {
 }
 
 function key(v: MeterKeyInput): string {
-	let b = nameBlock(v.title, { x: 72, top: 4, width: 128, height: 50, maxLines: 2, size: 22, minSize: 12 })
-	b += v.meter.muted ? mutedText(72, 76, 30) : bigNumber(72, 92, v.value, 42, 132)
-	b += thinBars(12, 112, 120, 5, 4, v.meter.leftDb, v.meter.rightDb, v.meter.muted, 'bk')
-	return frame(KEY, KEY, b, v.overlay)
+	const w = v.width ?? KEY
+	let b = nameBlock(v.title, { x: w / 2, top: 4, width: w - 16, height: 50, maxLines: 2, size: 22, minSize: 12 })
+	b += v.meter.muted ? mutedText(w / 2, 76, 30) : bigNumber(w / 2, 92, v.value, 42, w - 12)
+	b += thinBars(12, 112, w - 24, 5, 4, v.meter.leftDb, v.meter.rightDb, v.meter.muted, 'bk')
+	return frame(w, KEY, b, v.overlay)
 }
 
 export const big: MeterDesign = { strip, pair, key }

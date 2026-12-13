@@ -26,6 +26,8 @@ export interface MeterKeyInput {
 	title: string
 	value: string
 	meter: Pick<MeterInput, 'leftDb' | 'rightDb' | 'fader' | 'muted'>
+	/** Drawing width when the plugin scales the key down to make room below it; a key's own width otherwise. */
+	width?: number
 	overlay: Overlay
 }
 

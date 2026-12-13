@@ -214,11 +214,64 @@ test('fx-param step adds to the current value', async () => {
 	conn.stop()
 })
 
-test('fx-param step is clamped to the native range', async () => {
+test('fx-param step stops at the range TotalMix has for that parameter', async () => {
 	const { conn, sent, msg } = setup()
-	msg('/reverb/volume', 9999)
-	await pressKey(FxParamAction, conn, { parameter: 'reverbVolume', mode: 'step', value: '5' })
-	assert.deepEqual(sent.at(-1), { address: '/reverb/volume', args: [10000] })
+	for (const [parameter, address, from, step, expected] of [
+		['reverbVolume', '/reverb/volume', 5, '3', 6],
+		['reverbVolume', '/reverb/volume', -64, '-3', -65],
+		['echoVolume', '/echo/volume', 5, '3', 6],
+		['echoFeedback', '/echo/feedback', 99, '3', 100],
+		['reverbWidth', '/reverb/width', 0.6, '1', 1],
+	]) {
+		msg(address, from)
+		await pressKey(FxParamAction, conn, { parameter, mode: 'step', value: step })
+		assert.deepEqual(sent.at(-1), { address, args: [expected] })
+	}
+	conn.stop()
+})
+
+test('fx-param-dial: the volume stops at +6 dB however far it is turned, and reads large', async () => {
+	const { conn, sent, msg } = setup()
+	msg('/reverb/volume', -3)
+	const dial = new FxParamDialAction(conn)
+	const d = fake(true, { parameter: 'reverbVolume', step: '1', reset: '50' })
+	await dial.onWillAppear(d.appear)
+	await wait()
+	const size = Number(/font-size="([\d.]+)"[^>]*>-3\.0 dB</.exec(d.images.at(-1))?.[1])
+	assert.ok(size >= 36, `value font size ${size}`)
+	for (let i = 0; i < 20; i++) {
+		dial.onDialRotate(d.ev({ ticks: 1 }))
+		await wait(2)
+	}
+	await wait(60)
+	assert.deepEqual(sent.at(-1), { address: '/reverb/volume', args: [6] })
+	assert.match(d.images.at(-1), />6\.0 dB</)
+	await dial.onDialDown(d.ev())
+	assert.deepEqual(sent.at(-1), { address: '/reverb/volume', args: [6] }, 'a reset value is limited too')
+	await dial.onWillDisappear(d.appear)
+	conn.stop()
+})
+
+test('fx-param values carry no float noise', async () => {
+	const { conn, sent, msg } = setup()
+	msg('/reverb/width', 0.6000000238418579)
+	assert.match(await pressKey(FxParamAction, conn, { parameter: 'reverbWidth', mode: 'step', value: '0.1' }), />0\.7</)
+	assert.deepEqual(sent.at(-1), { address: '/reverb/width', args: [0.7] })
+	conn.stop()
+})
+
+test('fx-param step keys show which way they go', async () => {
+	const { conn, msg } = setup()
+	msg('/reverb/volume', -20)
+	const draw = (mode, value) => pressKey(FxParamAction, conn, { parameter: 'reverbVolume', mode, value, value2: '3' })
+	const fill = (svg, text) => new RegExp(`fill="(rgb[^"]+)"/><text[^>]*>${text}<`).exec(svg)?.[1]
+	const up = fill(await draw('step', '1'), '\\+1')
+	const down = fill(await draw('step', '-1'), '−1')
+	assert.ok(up, 'the raise key shows +1 on a band')
+	assert.ok(down, 'the lower key shows −1 on a band')
+	assert.notEqual(up, down)
+	assert.ok(fill(await draw('step', '0.5'), '\\+0\\.5'))
+	for (const mode of ['set', 'alternate']) assert.doesNotMatch(await draw(mode, '1'), />\+1</)
 	conn.stop()
 })
 
@@ -268,6 +321,17 @@ test('fx-param alternate switches between the two values', async () => {
 	msg('/reverb/time', 3)
 	await pressKey(FxParamAction, conn, { parameter: 'reverbTime', mode: 'alternate', value: '1.5', value2: '3' })
 	assert.deepEqual(sent.at(-1), { address: '/reverb/time', args: [1.5] })
+	conn.stop()
+})
+
+test('fx-param alternate still switches when a value is outside the range', async () => {
+	const { conn, sent, msg } = setup()
+	const s = { parameter: 'reverbVolume', mode: 'alternate', value: '-20', value2: '10' }
+	msg('/reverb/volume', -20)
+	await pressKey(FxParamAction, conn, s)
+	assert.deepEqual(sent.at(-1), { address: '/reverb/volume', args: [6] })
+	await pressKey(FxParamAction, conn, s)
+	assert.deepEqual(sent.at(-1), { address: '/reverb/volume', args: [-20] })
 	conn.stop()
 })
 

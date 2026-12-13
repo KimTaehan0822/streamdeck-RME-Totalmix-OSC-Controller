@@ -211,10 +211,11 @@ function design(needle: Needle, dial: Dial): MeterDesign {
 	}
 
 	function key(v: MeterKeyInput): string {
-		let b = text(v.title, 72, 18, 20, 128)
-		b += face(dial, 8, 32, 128, 82, needle(v.meter), v.meter.muted, 'vk')
-		b += v.meter.muted ? text('MUTED', 72, 130, 18, 128, MUTED_RED) : text(v.value, 72, 130, 18, 128)
-		return frame(KEY, KEY, b, v.overlay)
+		const w = v.width ?? KEY
+		let b = text(v.title, w / 2, 18, 20, w - 16)
+		b += face(dial, 8, 32, w - 16, 82, needle(v.meter), v.meter.muted, 'vk')
+		b += v.meter.muted ? text('MUTED', w / 2, 130, 18, w - 16, MUTED_RED) : text(v.value, w / 2, 130, 18, w - 16)
+		return frame(w, KEY, b, v.overlay)
 	}
 
 	return { strip, pair, key }

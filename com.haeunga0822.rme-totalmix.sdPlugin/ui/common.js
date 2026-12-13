@@ -138,7 +138,7 @@ const TEXT = {
 	'Echo high cut': ['에코 하이 컷', 'エコー ハイカット'],
 	'Echo width': ['에코 폭', 'エコー 幅'],
 	'Echo volume': ['에코 볼륨', 'エコー 音量'],
-	'TotalMix native unit (-10000 to 10000)': ['TotalMix 내부 단위 (-10000 ~ 10000)', 'TotalMix 内部単位 (-10000 ~ 10000)'],
+	'Same unit as TotalMix (volume: -65 to 6 dB)': ['TotalMix와 같은 단위 (볼륨: -65 ~ 6 dB)', 'TotalMix と同じ単位 (音量: -65 ~ 6 dB)'],
 	'Step per tick': ['한 칸당', '1クリックごと'],
 	'Reset value (press)': ['초기값 (누르기)', 'リセット値 (押す)'],
 	'Press the dial to set the reset value; with no reset value nothing happens.': [

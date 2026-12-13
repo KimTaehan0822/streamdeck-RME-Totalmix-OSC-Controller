@@ -60,10 +60,10 @@ function cap(cx: number, cy: number, w: number, h: number, vertical: boolean): s
 	return `<rect x="${+(cx - w / 2).toFixed(2)}" y="${+(cy - h / 2).toFixed(2)}" width="${w}" height="${h}" rx="2" fill="${PLATE_TEXT}" stroke="#000" stroke-width="1.5"/>${groove}`
 }
 
-const plate = (cy: number, h: number, inner: string): string => `<rect x="4" y="${cy - h / 2}" width="${KEY - 8}" height="${h}" rx="5" fill="${PLATE}"/>${inner}`
-const plateName = (name: string, cy: number, size: number): string => {
-	const s = fitSize(name, size, 128, 10)
-	return plainText(72, base(cy, s), fitText(name, s, 132), { size: s, fill: PLATE_TEXT })
+const plate = (cy: number, h: number, inner: string, w = KEY): string => `<rect x="4" y="${cy - h / 2}" width="${w - 8}" height="${h}" rx="5" fill="${PLATE}"/>${inner}`
+const plateName = (name: string, cy: number, size: number, w = KEY): string => {
+	const s = fitSize(name, size, w - 16, 10)
+	return plainText(w / 2, base(cy, s), fitText(name, s, w - 12), { size: s, fill: PLATE_TEXT })
 }
 
 function stripHeader(name: string, badge: MeterInput['badge']): string {
@@ -152,18 +152,20 @@ function pair(v: MeterInput, role: FaderRole): string {
 /** Value key: name plate, big value (MUTED while muted), L/R bars with the fader cap. */
 function key(v: MeterKeyInput): string {
 	const m = v.meter
-	let b = background(KEY, KEY) + (v.title ? plate(21, 34, plateName(v.title, 21, 24)) : '')
+	const w = v.width ?? KEY
+	const len = w - 20
+	let b = background(w, KEY) + (v.title ? plate(21, 34, plateName(v.title, 21, 24, w), w) : '')
 	const [text, fill] = m.muted ? ['MUTED', RED] : [v.value, WHITE]
-	const size = fitSize(text, 40, 132, 12)
-	b += plainText(72, base(70, size), fitText(text, size, 136), { size, fill })
-	b += bar(10, 98, 124, 12, dbToAxis(safeDb(m.leftDb)), false, m.muted) + bar(10, 114, 124, 12, dbToAxis(safeDb(m.rightDb)), false, m.muted)
+	const size = fitSize(text, 40, w - 12, 12)
+	b += plainText(w / 2, base(70, size), fitText(text, size, w - 8), { size, fill })
+	b += bar(10, 98, len, 12, dbToAxis(safeDb(m.leftDb)), false, m.muted) + bar(10, 114, len, 12, dbToAxis(safeDb(m.rightDb)), false, m.muted)
 	for (const db of TICKS) {
-		const x = +(10 + 124 * dbToAxis(db)).toFixed(2)
+		const x = +(10 + len * dbToAxis(db)).toFixed(2)
 		b += `<line x1="${x}" y1="128" x2="${x}" y2="133" stroke="${TICK}" stroke-width="1.5"/>`
 	}
 	const fader = faderAxis(m.fader)
-	if (fader !== undefined) b += cap(10 + 124 * fader, 112, 12, 34, false)
-	return frame(KEY, KEY, b, v.overlay)
+	if (fader !== undefined) b += cap(10 + len * fader, 112, 12, 34, false)
+	return frame(w, KEY, b, v.overlay)
 }
 
 export const topping: MeterDesign = { strip, pair, key }

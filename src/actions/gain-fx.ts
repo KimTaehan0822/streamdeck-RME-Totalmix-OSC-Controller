@@ -1,7 +1,8 @@
 import { action, type DialDownEvent, type DialRotateEvent, type KeyDownEvent, type WillDisappearEvent } from '@elgato/streamdeck'
 import type { JsonObject } from '@elgato/utils'
 import type { TotalMixConnection } from '../connection.js'
-import { channelName, channelParameter, gainNormalized, gainText, globalParameter, globalParameterText, hasCapability, levelBar, levelDb, muted } from '../readers.js'
+import { channelName, channelParameter, gainNormalized, gainText, globalParameter, hasCapability, levelBar, levelDb, muted } from '../readers.js'
+import { formatDb } from '../protocol/fader-curve.js'
 import { renderVuStrip } from '../render/meter.js'
 import { FADER_PEEK_MS, faderAdjustedRecently, markFaderAdjusted } from '../state/fader-peek.js'
 import { renderValueKey, renderValueStrip } from '../render/keys.js'
@@ -14,11 +15,6 @@ const MODES = { set: 1, step: 1, alternate: 1 }
 const SETUP_KEY = renderValueKey({ title: '', value: '', overlay: 'setup' })
 const CONFIG_KEY = renderValueKey({ title: '', value: '', overlay: 'config' })
 const CONFIG_STRIP = renderValueStrip({ title: '', value: '', overlay: 'config' })
-
-// Global OSC value range of the Companion set_global_fx_parameter action; it has no per-parameter ranges.
-const FX_MIN = -10000
-const FX_MAX = 10000
-const clampFx = (v: number) => Math.min(FX_MAX, Math.max(FX_MIN, v))
 
 const FX_PARAMS = {
 	reverbType: 'Reverb type',
@@ -40,6 +36,43 @@ const FX_PARAMS = {
 	echoHighcut: 'Echo high cut',
 	echoWidth: 'Echo width',
 	echoVolume: 'Echo volume',
+}
+
+/** What TotalMix accepts per parameter, in its own units (dB, Hz, ms, s, %); ranges from the oscmix protocol notes. */
+const FX_RANGE: Record<keyof typeof FX_PARAMS, [min: number, max: number]> = {
+	reverbType: [0, 14],
+	reverbPredelay: [0, 999],
+	reverbLowcut: [20, 500],
+	reverbHighcut: [2000, 20000],
+	reverbRoomscale: [0.5, 3],
+	reverbAttack: [5, 400],
+	reverbHold: [5, 400],
+	reverbRelease: [5, 500],
+	reverbTime: [0.1, 4.9],
+	reverbHighdamp: [2000, 20000],
+	reverbSmooth: [0, 100],
+	reverbWidth: [0, 1],
+	reverbVolume: [-65, 6],
+	echoType: [0, 2],
+	echoDelaytime: [0, 2],
+	echoFeedback: [0, 100],
+	echoHighcut: [0, 5],
+	echoWidth: [0, 1],
+	echoVolume: [-65, 6],
+}
+
+/** TotalMix sends 32-bit floats (0.6000000238418579); three decimals cover every parameter. */
+const round3 = (v: number) => Math.round(v * 1000) / 1000
+
+function clampFx(parameter: keyof typeof FX_PARAMS, v: number): number {
+	const [min, max] = FX_RANGE[parameter]
+	return round3(Math.min(max, Math.max(min, v)))
+}
+
+function fxText(c: TotalMixConnection, parameter: keyof typeof FX_PARAMS): string {
+	const v = globalParameter<number>(c, parameter)
+	if (typeof v !== 'number') return ''
+	return parameter === 'reverbVolume' || parameter === 'echoVolume' ? formatDb(v) : String(round3(v))
 }
 
 /** Step settings are strings from the PI; empty or invalid falls back to the default. */
@@ -195,7 +228,9 @@ export class FxParamAction extends TotalMixAction<JsonObject> {
 		const value = num(s.value)
 		const value2 = num(s.value2)
 		if (mode === 'alternate' && !Number.isFinite(value2)) return undefined
-		return parameter && mode && Number.isFinite(value) ? { parameter, mode, value, value2 } : undefined
+		if (!parameter || !mode || !Number.isFinite(value)) return undefined
+		// A step is an amount; the other modes hold target values, limited here so Alternate recognises them when TotalMix reports back.
+		return mode === 'step' ? { parameter, mode, value, value2 } : { parameter, mode, value: clampFx(parameter, value), value2: clampFx(parameter, value2) }
 	}
 
 	private alternate(v: { parameter: string; value: number; value2: number }) {
@@ -215,12 +250,12 @@ export class FxParamAction extends TotalMixAction<JsonObject> {
 		if (!v) return CONFIG_KEY
 		const overlay = hasCapability(this.connection, 'globalFx') ? ctx.overlay : 'unsupported'
 		// A title set in the Stream Deck app (per state) is drawn by the app, so the parameter name steps aside.
-		return renderValueKey({ title: ctx.userTitle ? '' : FX_PARAMS[v.parameter], value: globalParameterText(this.connection, v.parameter), overlay })
+		return renderValueKey({ title: ctx.userTitle ? '' : FX_PARAMS[v.parameter], value: fxText(this.connection, v.parameter), step: v.mode === 'step' ? v.value : undefined, overlay })
 	}
 
 	protected register(s: JsonObject): void {
 		const v = this.valid(s)
-		if (v) globalParameterText(this.connection, v.parameter)
+		if (v) globalParameter(this.connection, v.parameter)
 	}
 
 	override onKeyDown(ev: KeyDownEvent<JsonObject>): void {
@@ -234,7 +269,7 @@ export class FxParamAction extends TotalMixAction<JsonObject> {
 				if (typeof current !== 'number') return
 				target = current + v.value
 			}
-			void this.connection.run((c) => c.setGlobalFxParameter(v.parameter, clampFx(target)))
+			void this.connection.run((c) => c.setGlobalFxParameter(v.parameter, clampFx(v.parameter, target)))
 		}
 		if (v.mode !== 'step') send()
 		else this.hold(ev.action, send)
@@ -247,12 +282,12 @@ export class FxParamDialAction extends TotalMixAction<JsonObject> {
 		const parameter = pick(s.parameter, FX_PARAMS)
 		if (!parameter) return CONFIG_STRIP
 		const overlay = hasCapability(this.connection, 'globalFx') ? ctx.overlay : 'unsupported'
-		return renderValueStrip({ title: FX_PARAMS[parameter], value: globalParameterText(this.connection, parameter), overlay })
+		return renderValueStrip({ title: FX_PARAMS[parameter], value: fxText(this.connection, parameter), overlay })
 	}
 
 	protected register(s: JsonObject): void {
 		const parameter = pick(s.parameter, FX_PARAMS)
-		if (parameter) globalParameterText(this.connection, parameter)
+		if (parameter) globalParameter(this.connection, parameter)
 	}
 
 	override onDialRotate(ev: DialRotateEvent<JsonObject>): void {
@@ -261,7 +296,7 @@ export class FxParamDialAction extends TotalMixAction<JsonObject> {
 		if (!parameter || !ev.payload.ticks || !hasCapability(this.connection, 'globalFx')) return
 		const current = globalParameter<number>(this.connection, parameter)
 		if (typeof current !== 'number') return
-		const target = clampFx(current + ev.payload.ticks * stepOf(s.step, 1))
+		const target = clampFx(parameter, current + ev.payload.ticks * stepOf(s.step, 1))
 		void this.connection.run((c) => c.setGlobalFxParameter(parameter, target))
 	}
 
@@ -270,7 +305,7 @@ export class FxParamDialAction extends TotalMixAction<JsonObject> {
 		const parameter = pick(s.parameter, FX_PARAMS)
 		const reset = num(s.reset)
 		if (!parameter || !Number.isFinite(reset) || !hasCapability(this.connection, 'globalFx')) return
-		await this.connection.run((c) => c.setGlobalFxParameter(parameter, clampFx(reset)))
+		await this.connection.run((c) => c.setGlobalFxParameter(parameter, clampFx(parameter, reset)))
 	}
 }
 

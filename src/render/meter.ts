@@ -251,15 +251,16 @@ function drawVuStrip(v: MeterView): string {
 
 export type MeterBars = Pick<MeterView, 'fader' | 'left' | 'right' | 'muted'>
 
-/** The VU strip's bars and fader line, fitted to the 124x14 value bar of a key. */
-export function renderKeyMeter(v: MeterBars): string {
+/** The VU strip's bars and fader line, fitted to the value bar of a key (124x14 on a full-size key). */
+export function renderKeyMeter(v: MeterBars, width: number): string {
+	const w = width - 20
 	const s: Scale = { sx: 1, sy: 1, vertical: false, min: 0, max: 1 }
-	const l: Box = { x: 10, y: 108, w: 124, h: 6 }
-	const r: Box = { x: 10, y: 116, w: 124, h: 6 }
+	const l: Box = { x: 10, y: 108, w, h: 6 }
+	const r: Box = { x: 10, y: 116, w, h: 6 }
 	let body = `<defs>${gradient(l, s)}</defs>`
 	body += `<g${v.muted ? ' opacity="0.4"' : ''}>${bar(l, s, v.left)}${bar(r, s, v.right)}</g>`
-	if (v.muted) body += hatch([12, 28, 44, 60, 76, 92, 108, 124].map((x) => [x, 122, x + 10, 108]), s, 1)
-	return body + scale({ x: 10, y: 108, w: 124, h: 14 }, s, 1) + marker({ x: 10, y: 105, w: 124, h: 20 }, s, v.fader, 1)
+	if (v.muted) body += hatch([12, 28, 44, 60, 76, 92, 108, 124, 140, 156].filter((x) => x < width - 10).map((x) => [x, 122, x + 10, 108]), s, 1)
+	return body + scale({ x: 10, y: 108, w, h: 14 }, s, 1) + marker({ x: 10, y: 105, w, h: 20 }, s, v.fader, 1)
 }
 
 export function renderButtonFader(v: MeterView, role: FaderRole): string {
